@@ -33,4 +33,3 @@ def login_user(email:str,password:str):
     finally:
         cur.close()
         conn.close()
-
