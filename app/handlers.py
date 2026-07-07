@@ -48,35 +48,32 @@ class APIHandler(BaseHTTPRequestHandler):
     def register(self):
         try:
             length = int(self.headers.get('Content-Length', 0))
-            if length == 0:
-                raise ValueError("No data received")
-            
             data = json.loads(self.rfile.read(length).decode('utf-8'))
             
             email = data.get('email')
             password = data.get('password')
-            full_name = data.get('full_name')
-            
+            full_name = data.get('full_name', '')
+
             if not email or not password:
                 self._set_headers(400)
                 self.wfile.write(json.dumps({"error": "Email and password are required"}).encode())
                 return
-            
+
             user = register_user(email, password, full_name)
             
             self._set_headers(201)
             self.wfile.write(json.dumps({
-                "message": "User created successfully",
+                "message": "User registered successfully!",
                 "user": user
-            }).encode())
-            
-        except json.JSONDecodeError:
-            self._set_headers(400)
-            self.wfile.write(json.dumps({"error": "Invalid JSON format"}).encode())
+            }).encode('utf-8'))
+
         except Exception as e:
-            print("Register Error:", str(e))   
+            print(f"[ERROR] Register failed: {str(e)}")  # This will show in terminal
             self._set_headers(500)
-            self.wfile.write(json.dumps({"error": str(e)}).encode())
+            self.wfile.write(json.dumps({
+                "error": "Internal server error",
+                "detail": str(e)
+            }).encode('utf-8'))
 
     def login(self):
         length=int(self.headers.get('Content-Length'))
